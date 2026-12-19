@@ -1,0 +1,6 @@
+@TechAdvisorAI.Api_HostAddress = http://localhost:5033
+
+GET {{TechAdvisorAI.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
