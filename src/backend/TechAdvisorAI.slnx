@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="TechAdvisorAI.Api/TechAdvisorAI.Api.csproj" Id="3cf782a0-21fb-4d50-a999-7bd33a67695c" />
+  <Project Path="TechAdvisorAI.Application/TechAdvisorAI.Application.csproj" />
+  <Project Path="TechAdvisorAI.Domain/TechAdvisorAI.Domain.csproj" />
+  <Project Path="TechAdvisorAI.Infrastructure/TechAdvisorAI.Infrastructure.csproj" />
 </Solution>
