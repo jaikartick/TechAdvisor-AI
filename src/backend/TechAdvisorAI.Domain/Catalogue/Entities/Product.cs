@@ -46,6 +46,26 @@ namespace TechAdvisorAI.Domain.Catalogue.Entities
             UpdatedAt = validatedTimestamp;
         }
 
+        public void UpdateDetails(string name, string slug, string brand, string? description, DateTimeOffset updatedAt)
+        {
+            var validatedName = Guard.Required(
+                name, nameof(Name), 200);
+
+            var validatedSlug = Guard.ValidSlug(
+                slug, nameof(Slug), 220);
+
+            var validatedBrand = Guard.Required(
+                brand, nameof(Brand), 100);
+
+            var validatedTimestamp = ValidateUpdatedAt(updatedAt);
+
+            Name = validatedName;
+            Slug = validatedSlug;
+            Brand = validatedBrand;
+            Description = description;
+            UpdatedAt = validatedTimestamp;
+        }
+
         public void UpdateDescription(string? description, DateTimeOffset updatedAt)
         {
             var validatedTimestamp = ValidateUpdatedAt(updatedAt);

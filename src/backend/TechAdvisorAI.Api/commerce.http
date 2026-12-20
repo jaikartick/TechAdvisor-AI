@@ -1,0 +1,51 @@
+@base = https://localhost:7000
+@customer = 6c28f4f7-b9b3-4b97-bf1b-1621bb772211
+@product = REPLACE_WITH_ACTIVE_PRODUCT_GUID
+@revision = REPLACE_WITH_CART_REVISION
+@cartId = REPLACE_WITH_CART_ID_FROM_QUOTE
+@fingerprint = REPLACE_WITH_QUOTE_FINGERPRINT
+@orderId = REPLACE_WITH_ORDER_ID
+@key = demo-checkout-001
+
+### 1. Create own profile (Development only)
+PUT {{base}}/api/customers/me
+X-TechAdvisor-Customer: {{customer}}
+Content-Type: application/json
+
+{"displayName":"Test Shopper"}
+
+### 2. Receive stock
+POST {{base}}/api/inventory/{{product}}/receive
+X-TechAdvisor-Admin: true
+Content-Type: application/json
+
+{"quantity":10}
+
+### 3. Set first cart line (use real revision if cart already exists)
+PUT {{base}}/api/cart/items/{{product}}
+X-TechAdvisor-Customer: {{customer}}
+Content-Type: application/json
+
+{"quantity":2,"expectedRevision":null}
+
+### 4. Request authoritative quote
+GET {{base}}/api/orders/quote
+X-TechAdvisor-Customer: {{customer}}
+
+### 5. After copying quote values, explicitly confirm simulated checkout
+POST {{base}}/api/orders/checkout
+X-TechAdvisor-Customer: {{customer}}
+Idempotency-Key: {{key}}
+Content-Type: application/json
+
+{"cartId":"{{cartId}}","revision":"{{revision}}","fingerprint":"{{fingerprint}}","confirmed":true}
+
+### 6. Replay request 5 unchanged to verify idempotency
+
+### 7. List own orders
+GET {{base}}/api/orders?page=1&pageSize=20
+X-TechAdvisor-Customer: {{customer}}
+
+### 8. Cancel simulated order (repeat to verify single stock return)
+POST {{base}}/api/orders/{{orderId}}/cancel
+X-TechAdvisor-Customer: {{customer}}

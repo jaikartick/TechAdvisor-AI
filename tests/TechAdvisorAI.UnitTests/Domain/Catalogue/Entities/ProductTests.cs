@@ -2,7 +2,6 @@
 using TechAdvisorAI.Domain.Catalogue.Entities;
 using TechAdvisorAI.Domain.Catalogue.ValueObjects;
 using TechAdvisorAI.Domain.Common;
-using Xunit;
 
 namespace TechAdvisorAI.UnitTests.Domain.Catalogue.Entities;
 
@@ -156,7 +155,78 @@ public class ProductTests
 
     #endregion
 
-    #region Update Description Tests
+    #region Product Details Tests
+
+    [Fact]
+    public void UpdateDetails_ValidInputs_UpdatesProduct()
+    {
+        var product = CreateProduct();
+        var originalId = product.Id;
+        var updatedAt = CreatedAt.AddMinutes(10);
+
+        product.UpdateDetails(
+            "Dell Latitude",
+            "dell-latitude",
+            "Dell",
+            "Updated business laptop",
+            updatedAt);
+
+        Assert.Equal("Dell Latitude", product.Name);
+        Assert.Equal("dell-latitude", product.Slug);
+        Assert.Equal("Dell", product.Brand);
+        Assert.Equal("Updated business laptop", product.Description);
+        Assert.Equal(updatedAt, product.UpdatedAt);
+
+        Assert.Equal(originalId, product.Id);
+        Assert.Equal(CategoryId, product.CategoryId);
+        Assert.Equal(new Sku("LAP-001"), product.Sku);
+        Assert.Equal(new Money(60000m, "INR"), product.Price);
+        Assert.Equal(CreatedAt, product.CreatedAt);
+    }
+
+    [Theory]
+    [InlineData("", "dell-latitude", "Dell")]
+    [InlineData("Dell Latitude", "invalid slug", "Dell")]
+    [InlineData("Dell Latitude", "dell-latitude", "")]
+    public void UpdateDetails_InvalidInputs_PreservesOriginalState(
+        string name, string slug, string brand)
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<DomainException>(() =>
+            product.UpdateDetails(
+                name,
+                slug,
+                brand,
+                "Updated description",
+                CreatedAt.AddMinutes(10)));
+
+        Assert.Equal("Lenovo ThinkPad", product.Name);
+        Assert.Equal("lenovo-thinkpad", product.Slug);
+        Assert.Equal("Lenovo", product.Brand);
+        Assert.Equal("Business laptop", product.Description);
+        Assert.Equal(CreatedAt, product.UpdatedAt);
+    }
+
+    [Fact]
+    public void UpdateDetails_EarlierTimestamp_PreservesOriginalState()
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<DomainException>(() =>
+            product.UpdateDetails(
+                "Dell Latitude",
+                "dell-latitude",
+                "Dell",
+                "Updated description",
+                CreatedAt.AddMinutes(-1)));
+
+        Assert.Equal("Lenovo ThinkPad", product.Name);
+        Assert.Equal("lenovo-thinkpad", product.Slug);
+        Assert.Equal("Lenovo", product.Brand);
+        Assert.Equal("Business laptop", product.Description);
+        Assert.Equal(CreatedAt, product.UpdatedAt);
+    }
 
     [Theory]
     [InlineData("Updated description")]

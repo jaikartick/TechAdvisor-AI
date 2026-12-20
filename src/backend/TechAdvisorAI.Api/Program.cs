@@ -1,12 +1,36 @@
+using TechAdvisorAI.Api.ExceptionHandling;
+using TechAdvisorAI.Api.Security;
+using TechAdvisorAI.Application;
+using TechAdvisorAI.Application.Common.Interfaces;
+using TechAdvisorAI.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
+// Exception Handling
+builder.Services.AddProblemDetails();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// Add services to the container.
 builder.Services.AddControllers();
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+// Application Services
+builder.Services.AddApplication();
+
+// Infrastructure Services
+builder.Services.AddInfrastructure(builder.Configuration);
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -21,3 +45,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

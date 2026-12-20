@@ -19,6 +19,12 @@ namespace TechAdvisorAI.Domain.Catalogue.Entities
         public string Slug { get; private set; } = string.Empty;
         public string? Description { get; private set; }
 
+        public void Rename(string name)
+        {
+            Name = Guard.Required(
+                name, nameof(Name), 100);
+        }
+
         public void ChangeSlug(string slug)
         {
             Slug = Guard.ValidSlug(slug, nameof(Slug), 120);
@@ -29,5 +35,14 @@ namespace TechAdvisorAI.Domain.Catalogue.Entities
             Description = description;
         }
 
+        public void UpdateDetails(string name, string slug, string? description)
+        {
+            var updatedName = Guard.Required(name, nameof(Name), 100);
+            var updatedSlug = Guard.ValidSlug(slug, nameof(Slug), 120).ToLowerInvariant();
+
+            Name = updatedName;
+            Slug = updatedSlug;
+            Description = description;
+        }
     }
 }
