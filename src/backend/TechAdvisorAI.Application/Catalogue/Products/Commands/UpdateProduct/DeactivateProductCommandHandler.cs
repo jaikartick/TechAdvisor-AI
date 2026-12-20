@@ -1,0 +1,35 @@
+﻿using TechAdvisorAI.Application.Catalogue.Interfaces;
+using TechAdvisorAI.Application.Common.Exceptions;
+using TechAdvisorAI.Application.Common.Interfaces;
+
+namespace TechAdvisorAI.Application.Catalogue.Products.Commands.DeactivateProduct;
+
+public sealed class DeactivateProductCommandHandler(
+    IProductRepository productRepository,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+    : ICommandHandler<DeactivateProductCommand, Guid>
+{
+    public async Task<Guid> HandleAsync(
+        DeactivateProductCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        if (command.Id == Guid.Empty)
+        {
+            throw new ValidationException(
+                "Product ID cannot be empty.");
+        }
+
+        var product = await productRepository.GetByIdAsync(
+            command.Id,
+            cancellationToken)
+            ?? throw new NotFoundException(
+                "Product", command.Id);
+
+        product.Deactivate(timeProvider.GetUtcNow());
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return product.Id;
+    }
+}

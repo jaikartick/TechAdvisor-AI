@@ -1,7 +1,6 @@
 ﻿
 using TechAdvisorAI.Domain.Catalogue.Entities;
 using TechAdvisorAI.Domain.Common;
-using Xunit;
 
 namespace TechAdvisorAI.UnitTests.Domain.Catalogue.Entities;
 
@@ -64,7 +63,8 @@ public class CategoryTests
     [InlineData("laptops-")]
     [InlineData("gaming--laptops")]
     [InlineData(null)]
-    public void Constructor_InvalidSlug_ThrowsDomainException(string? slug)
+    public void Constructor_InvalidSlug_ThrowsDomainException(
+        string? slug)
     {
         Assert.Throws<DomainException>(
             () => new Category("Laptops", slug!, null));
@@ -110,6 +110,29 @@ public class CategoryTests
     }
 
     [Fact]
+    public void Rename_ValidName_UpdatesName()
+    {
+        var category = CreateCategory();
+        var originalId = category.Id;
+
+        category.Rename("Gaming Laptops");
+
+        Assert.Equal("Gaming Laptops", category.Name);
+        Assert.Equal(originalId, category.Id);
+    }
+
+    [Fact]
+    public void Rename_InvalidName_PreservesOriginalState()
+    {
+        var category = CreateCategory();
+
+        Assert.Throws<DomainException>(
+            () => category.Rename(""));
+
+        Assert.Equal("Laptops", category.Name);
+    }
+
+    [Fact]
     public void ChangeSlug_ValidSlug_UpdatesSlug()
     {
         var category = CreateCategory();
@@ -141,5 +164,38 @@ public class CategoryTests
         category.UpdateDescription(description);
 
         Assert.Equal(description, category.Description);
+    }
+
+    [Fact]
+    public void UpdateDetails_ValidInputs_UpdatesAllProperties()
+    {
+        var category = CreateCategory();
+        var originalId = category.Id;
+
+        category.UpdateDetails(
+            "Smartphones",
+            "smartphones",
+            "Mobile devices");
+
+        Assert.Equal("Smartphones", category.Name);
+        Assert.Equal("smartphones", category.Slug);
+        Assert.Equal("Mobile devices", category.Description);
+        Assert.Equal(originalId, category.Id);
+    }
+
+    [Fact]
+    public void UpdateDetails_InvalidSlug_PreservesOriginalState()
+    {
+        var category = CreateCategory();
+
+        Assert.Throws<DomainException>(() =>
+            category.UpdateDetails(
+                "Smartphones",
+                "invalid slug",
+                "Mobile devices"));
+
+        Assert.Equal("Laptops", category.Name);
+        Assert.Equal("laptops", category.Slug);
+        Assert.Equal("Laptop computers", category.Description);
     }
 }

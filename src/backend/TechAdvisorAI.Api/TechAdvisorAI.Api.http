@@ -1,6 +1,99 @@
-@TechAdvisorAI.Api_HostAddress = http://localhost:5033
+@TechAdvisorAI.Api_HostAddress = https://localhost:44314
 
-GET {{TechAdvisorAI.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{TechAdvisorAI.Api_HostAddress}}/api/categories
+Content-Type: application/json
+
+{
+    "name": "Smartphones",
+    "slug": "smartphones",
+    "description": "Mobile phones and smartphones"
+}
+
+###
+
+GET {{TechAdvisorAI.Api_HostAddress}}/api/categories
+
+###
+@id = 056401f8-d28e-4762-b379-b6303543bfa5
+GET {{TechAdvisorAI.Api_HostAddress}}/api/categories/{{id}}
+
+###
+
+PUT {{TechAdvisorAI.Api_HostAddress}}/api/categories/{{id}}
+Content-Type: application/json
+
+{
+    "name": "Mobile Phones",
+    "slug": "mobile-phones",
+    "description": "Smartphones and feature phones"
+}
+
+###
+
+POST {{TechAdvisorAI.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Samsung Galaxy S25 Plus",
+    "slug": "samsung-galaxy-s25-plus",
+    "brand": "Samsung",
+    "sku": "SAM-S25PLUS-256",
+    "categoryId": "{{id}}",
+    "amount": 79999,
+    "currency": "INR",
+    "description": "Premium Samsung smartphone"
+}
+
+###
+
+@product_id = 51966876-0fce-4f41-8cd2-df76a71e8a3e
+GET {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}?includeInactive=true
+
+###
+
+POST {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/specifications
+Content-Type: application/json
+
+{
+    "name": "RAM",
+    "value": "12 GB"
+}
+###
+
+@spec_name = RAM
+PUT {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/specifications/{{spec_name}}
+Content-Type: application/json
+
+{
+    "value": "16 GB"
+}
+###
+
+PATCH {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/price
+Content-Type: application/json
+
+{
+    "amount": 74999,
+    "currency": "INR"
+}
+
+###
+
+PATCH {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/activate
+Content-Type: application/json
+
+
+###
+
+GET {{TechAdvisorAI.Api_HostAddress}}/api/products?minPrice=50000&maxPrice=90000&currency=INR&sortBy=Price&pageNumber=1&pageSize=10
+
+###
+
+DELETE {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/specifications/RAM
+
+###
+
+PATCH {{TechAdvisorAI.Api_HostAddress}}/api/products/{{product_id}}/deactivate
+Content-Type: application/json
 
 ###
