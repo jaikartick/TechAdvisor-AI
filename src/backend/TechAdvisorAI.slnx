@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="../../tests/TechAdvisorAI.IntegrationTests/TechAdvisorAI.IntegrationTests.csproj" Id="cc25f4c5-e5fa-403a-90a3-101d73919ba5" />
+  <Project Path="../../tests/TechAdvisorAI.IntegrationTests/TechAdvisorAI.IntegrationTests.csproj" />
   <Project Path="../../tests/TechAdvisorAI.UnitTests/TechAdvisorAI.UnitTests.csproj" Id="2ecaef9d-6057-4c04-9020-9f5bb06c86d6" />
   <Project Path="TechAdvisorAI.Api/TechAdvisorAI.Api.csproj" Id="3cf782a0-21fb-4d50-a999-7bd33a67695c" />
   <Project Path="TechAdvisorAI.Application/TechAdvisorAI.Application.csproj" />
