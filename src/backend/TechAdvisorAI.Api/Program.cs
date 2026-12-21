@@ -1,3 +1,4 @@
+using Scalar.AspNetCore;
 using TechAdvisorAI.Api.ExceptionHandling;
 using TechAdvisorAI.Api.Security;
 using TechAdvisorAI.Application;
@@ -36,6 +37,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
