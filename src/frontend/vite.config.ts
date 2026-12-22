@@ -1,0 +1,24 @@
+import { defineConfig } from 'vitest/config';
+import { loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const proxy = {
+    '/api': {
+      target: env.API_PROXY_TARGET || 'http://localhost:58061',
+      changeOrigin: true,
+    },
+  };
+  return {
+    plugins: [react()],
+    server: { host: 'localhost', port: 5173, strictPort: true, proxy },
+    preview: { host: 'localhost', port: 4173, strictPort: true, proxy },
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+      include: ['src/**/*.test.{ts,tsx}'],
+      clearMocks: true,
+    },
+  };
+});
