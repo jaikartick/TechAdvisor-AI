@@ -5,4 +5,5 @@
   <Project Path="TechAdvisorAI.Application/TechAdvisorAI.Application.csproj" />
   <Project Path="TechAdvisorAI.Domain/TechAdvisorAI.Domain.csproj" />
   <Project Path="TechAdvisorAI.Infrastructure/TechAdvisorAI.Infrastructure.csproj" />
+  <Project Path="TechAdvisorAI.Seeder/TechAdvisorAI.Seeder.csproj" />
 </Solution>
