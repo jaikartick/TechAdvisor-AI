@@ -27,14 +27,14 @@ public sealed class CommercePersistenceTests(PostgreSqlFixture fixture) : IAsync
         }
         await using var first = fixture.CreateDbContext();
         await using var second = fixture.CreateDbContext();
-        var a = await first.Set<StockItem>().SingleAsync();
-        var b = await second.Set<StockItem>().SingleAsync();
+        var a = await first.Set<StockItem>().SingleAsync(x => x.ProductId == productId);
+        var b = await second.Set<StockItem>().SingleAsync(x => x.ProductId == productId);
         a.Reserve(1);
         b.Reserve(1);
         await first.SaveChangesAsync();
         await Assert.ThrowsAsync<ConflictException>(() => second.SaveChangesAsync());
         await using var verify = fixture.CreateDbContext();
-        var stock = await verify.Set<StockItem>().SingleAsync();
+        var stock = await verify.Set<StockItem>().SingleAsync(x => x.ProductId == productId);
         Assert.Equal(0, stock.AvailableQuantity);
         Assert.Equal(1, stock.ReservedQuantity);
     }
@@ -55,14 +55,14 @@ public sealed class CommercePersistenceTests(PostgreSqlFixture fixture) : IAsync
         }
         await using var first = fixture.CreateDbContext();
         await using var second = fixture.CreateDbContext();
-        var a = await first.Set<CartDomain>().Include(x => x.Items).SingleAsync();
-        var b = await second.Set<CartDomain>().Include(x => x.Items).SingleAsync();
+        var a = await first.Set<CartDomain>().Include(x => x.Items).SingleAsync(x => x.CustomerId == customer);
+        var b = await second.Set<CartDomain>().Include(x => x.Items).SingleAsync(x => x.CustomerId == customer);
         a.SetQuantity(product, 2, now);
         b.SetQuantity(product, 3, now);
         await first.SaveChangesAsync();
         await Assert.ThrowsAsync<ConflictException>(() => second.SaveChangesAsync());
         await using var verify = fixture.CreateDbContext();
-        Assert.Equal(2, Assert.Single((await verify.Set<CartDomain>().Include(x => x.Items).SingleAsync()).Items).Quantity);
+        Assert.Equal(2, Assert.Single((await verify.Set<CartDomain>().Include(x => x.Items).SingleAsync(x => x.CustomerId == customer)).Items).Quantity);
     }
 
     [Fact]

@@ -28,7 +28,7 @@ builder.Services.AddApplication();
 
 // Infrastructure Services
 builder.Services.AddInfrastructure(builder.Configuration);
-
+builder.Services.AddHealthChecks();
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -45,7 +45,7 @@ app.UseCors((policy) => policy.AllowAnyHeader().AllowAnyOrigin().AllowAnyMethod(
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.MapHealthChecks("/health");
 app.Run();
 
 public partial class Program { }

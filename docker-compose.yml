@@ -1,0 +1,96 @@
+name: techadvisor
+services:
+  db:
+    image: postgres:19
+    environment:
+      - POSTGRES_USER=techadvisor
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Database password is required}
+      - POSTGRES_DB=techadvisor_ai
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - techadvisor-data:/var/lib/postgresql
+    healthcheck:
+        test: ["CMD-SHELL", "pg_isready -h localhost -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+        interval: 5s
+        timeout: 3s
+        retries: 5
+        start_period: 10s
+
+  api:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+      target: final
+    image: techadvisor-api:dev
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__TechAdvisorDb=Host=db;Port=5432;Database=techadvisor_ai;Username=techadvisor;Password=${POSTGRES_PASSWORD:?Database password is required};GSS Encryption Mode=Disable
+    ports:
+      - "127.0.0.1:5001:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+
+  migrator:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+      target: migrator
+    image: techadvisor-migrator:dev
+    restart: "no"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__TechAdvisorDb=Host=db;Port=5432;Database=techadvisor_ai;Username=techadvisor;Password=${POSTGRES_PASSWORD:?Database password is required};GSS Encryption Mode=Disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+  seeder:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+      target: seeder
+
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      Seeder__Enabled: "true"
+      Seeder__ExpectedDatabase: ${POSTGRES_DB}
+      ConnectionStrings__TechAdvisorDb: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+
+    profiles:
+      - seed
+
+    restart: "no"
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+      target: final
+      args:
+        VITE_ENABLE_DEV_IDENTITY: "true"
+        VITE_DEV_CUSTOMER_ID: "6c28f4f7-b9b3-4b97-bf1b-1621bb772211"
+    image: techadvisor-frontend:dev
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  techadvisor-data:
