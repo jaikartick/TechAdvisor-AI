@@ -14,7 +14,6 @@ secrets/
 *.publishsettings
 *.pubxml
 *.azurePubxml
-**/appsettings.Development.json
 **/appsettings.*.local.json
 
 # Visual Studio and .NET user-specific files
