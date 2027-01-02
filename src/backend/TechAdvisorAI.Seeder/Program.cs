@@ -38,8 +38,8 @@ var hostName = target.Host;
 var allowedTarget =
     ((string.Equals(hostName, "localhost", StringComparison.OrdinalIgnoreCase) ||
       string.Equals(hostName, "127.0.0.1", StringComparison.Ordinal) ||
-      string.Equals(hostName, "::1", StringComparison.Ordinal)) && target.Port == 5433) ||
-    (string.Equals(hostName, "db", StringComparison.OrdinalIgnoreCase) && target.Port == 5432);
+      string.Equals(hostName, "::1", StringComparison.Ordinal)) && target.Port is 5433 or 5432 ||
+    (string.Equals(hostName, "db", StringComparison.OrdinalIgnoreCase) && target.Port == 5432));
 
 if (!allowedTarget)
     throw new InvalidOperationException("Expected Docker PostgreSQL at localhost:5433 or db:5432.");
