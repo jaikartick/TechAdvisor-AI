@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "TechAdvisorAI.Seeder": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development",
+        "Seeder__Enabled": "true",
+        "Seeder__ExpectedDatabase": "techadvisor_ai"
+      }
+    }
+  }
+}

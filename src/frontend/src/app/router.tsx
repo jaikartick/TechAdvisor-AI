@@ -9,6 +9,7 @@ const Cart = lazy(() => import('../features/cart/CartPage'));
 const Checkout = lazy(() => import('../features/orders/CheckoutPage'));
 const Orders = lazy(() => import('../features/orders/OrdersPage'));
 const Order = lazy(() => import('../features/orders/OrderDetailPage'));
+const Assistant = lazy(() => import('../features/ai/AssistantPage'));
 export const router = createBrowserRouter([
   {
     element: <AppShell />,
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
       { path: 'checkout', element: <Checkout /> },
       { path: 'orders', element: <Orders /> },
       { path: 'orders/:id', element: <Order /> },
+      { path: 'assistant', element: <Assistant /> },
       { path: '*', element: <NotFound /> },
     ],
   },

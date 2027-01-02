@@ -91,6 +91,15 @@ export const problemSchema = z.object({
   traceId: z.string().optional(),
   errors: z.record(z.string(), z.array(z.string())).optional(),
 });
+export const askAssistantRequestSchema = z.object({
+  question: z.string().min(1).max(2000).refine((value) => value.trim().length > 0, 'Question is required.' ),
+});
+export const askAssistantResponseSchema = z.object({
+  answer: z.string().refine((value) => value.trim().length > 0, 'Answer must not be empty.' ),
+});
+export type AskAssistantRequest = z.infer<typeof askAssistantRequestSchema>;
+export type AskAssistantResponse = z.infer<typeof askAssistantResponseSchema>;
+
 export function pagedSchema<T extends z.ZodType>(item: T) {
   return z.object({
     items: z.array(item),

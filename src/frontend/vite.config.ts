@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const proxy = {
     '/api': {
-      target: env.API_PROXY_TARGET || 'http://localhost:58061',
+      target: env.API_PROXY_TARGET || 'http://localhost:5033',
       changeOrigin: true,
     },
   };

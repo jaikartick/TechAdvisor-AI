@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+using TechAdvisorAI.Application.Assistant.Queries.AskAssistant;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TechAdvisorAI.Application.Cart.Commands;
 using TechAdvisorAI.Application.Cart.DTOs;
@@ -23,6 +25,7 @@ using TechAdvisorAI.Application.Catalogue.Products.Queries.GetProductById;
 using TechAdvisorAI.Application.Catalogue.Products.Queries.SearchProducts;
 using TechAdvisorAI.Application.Common.Interfaces;
 using TechAdvisorAI.Application.Common.Models;
+using TechAdvisorAI.Application.Common.Validation;
 using TechAdvisorAI.Application.Customers.Commands;
 using TechAdvisorAI.Application.Customers.DTOs;
 using TechAdvisorAI.Application.Customers.Interfaces;
@@ -51,7 +54,8 @@ namespace TechAdvisorAI.Application
             AddCustomerHandlers(services);
             AddInventoryHandlers(services);
             AddOrderHandlers(services);
-
+            AddAssistantHandlers(services);
+            
             return services;
         }
 
@@ -126,6 +130,12 @@ namespace TechAdvisorAI.Application
             services.AddScoped<IQueryHandler<GetOrderQuery, OrderDto>, GetOrdersQueryHandler>();
             services.AddScoped<IQueryHandler<ListOrdersQuery, IReadOnlyList<OrderDto>>, ListOrdersQueryHandler>();
 
+        }
+
+        private static void AddAssistantHandlers(IServiceCollection services)
+        {   
+            services.AddScoped<IValidator<AskAssistantQuery>, AskAssistantQueryValidator>();
+            services.AddValidatedQueryHandler<AskAssistantQuery, AskAssistantResponse, AskAssistantQueryHandler>();
         }
     }
 }

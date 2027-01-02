@@ -1,5 +1,5 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
-import { ShoppingBag, UserCircle, ListOrdered, Compass } from 'lucide-react';
+import { ShoppingBag, UserCircle, ListOrdered, Compass, Sparkles } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 import { Loading } from '../shared/feedback';
 import { developmentIdentity, developmentIdentityInvalid } from '../shared/config';
@@ -30,6 +30,9 @@ export function AppShell() {
           <nav className="main-nav" aria-label="Main navigation">
             <NavLink to="/products">
               <Compass size={18} /> <span>Explore</span>
+            </NavLink>
+            <NavLink to="/assistant">
+              <Sparkles size={18} /> <span>Assistant</span>
             </NavLink>
             <NavLink to="/cart">
               <ShoppingBag size={18} /> <span>Cart</span>{' '}

@@ -29,6 +29,18 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             ConflictException =>
                 (StatusCodes.Status409Conflict,
                  "Resource conflict"),
+            
+            AiServiceResponseException => 
+                (StatusCodes.Status502BadGateway, 
+                    "Invalid AI provider response"),
+            
+            AiServiceTimeoutException =>
+                (StatusCodes.Status504GatewayTimeout,
+                    "AI assistant timeout"),
+            
+            AiServiceUnavailableException => 
+                (StatusCodes.Status503ServiceUnavailable,
+                    "AI assistant unavailable"),
 
             _ =>
                 (StatusCodes.Status500InternalServerError,
@@ -63,11 +75,12 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
                 ? "An unexpected error occurred."
                 : exception.Message,
 
-            Instance = httpContext.Request.Path.Value
+            Instance = httpContext.Request.Path.Value,
+            Extensions =
+            {
+                ["traceId"] = httpContext.TraceIdentifier
+            }
         };
-
-        problemDetails.Extensions["traceId"] =
-            httpContext.TraceIdentifier;
 
         httpContext.Response.StatusCode = statusCode;
 

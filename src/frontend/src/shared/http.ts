@@ -20,6 +20,7 @@ type Options = {
   signal?: AbortSignal;
   idempotencyKey?: string;
   customer?: boolean;
+  timeoutMs?: number;
 };
 
 export async function request<T>(
@@ -32,7 +33,7 @@ export async function request<T>(
   if (options.customer && developmentIdentity)
     headers.set('X-TechAdvisor-Customer', developmentIdentity);
   if (options.idempotencyKey) headers.set('Idempotency-Key', options.idempotencyKey);
-  const timeout = AbortSignal.timeout(20000);
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? 20000);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   let response: Response;
   let raw: string;
@@ -48,6 +49,8 @@ export async function request<T>(
     raw = response.status === 204 ? '' : await response.text();
   } catch (error) {
     if (options.signal?.aborted) throw error;
+    if(timeout.aborted) 
+      throw new ApiError('The request timed out. Please try again', 0, 'network');
     throw new ApiError(
       'Unable to complete the request. Check the API connection and try again.',
       0,
